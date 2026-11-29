@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://train-crestless-supervise.ngrok-free.dev; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>احجز Mal3ab El Mat7an</title>
 <meta name="theme-color" content="#0d2a1e">
@@ -269,6 +270,7 @@ input[aria-invalid="true"]{border-color:var(--red)}
 
    مفاهيم الوقت (Africa/Cairo):
      - date = "يوم العمل" بصيغة YYYY-MM-DD.
+       days في club-availability بتبدأ من يوم العمل الحالي: بين 00:00 و04:00 أول يوم هو تاريخ إمبارح.
      - start بصيغة HH:MM. الميعاد اللي بيبدأ من 00:00 لحد 04:00 بيتبع يوم العمل
        اللي قبله (بيحصل فعليًا بعد نص الليل). يعني start "01:00" مع date "2026-11-24"
        = الساعة 1 صباح يوم 25.
@@ -295,7 +297,7 @@ input[aria-invalid="true"]{border-color:var(--red)}
               "dayName": "الثلاثاء", "date": "2026-11-24", "start": "23:00", "end": "00:00",
               "duration": 60, "price": 200, "name": "أحمد علي", "phone": "01012345678",
               "canEdit": true }
-      فشل:  { "ok": false, "reason": "conflict" | "past" | "invalid" | "rate_limited", "message": "..." }
+      فشل:  { "ok": false, "reason": "conflict" | "past" | "badinfo" | "limit" | "rate_limited" | "in_progress", "message": "..." }
       نفس requestId بيرجّع نفس الرد الأصلي بدون ما يحجز تاني (idempotent).
 
    3) POST /club-lookup
@@ -323,6 +325,7 @@ input[aria-invalid="true"]{border-color:var(--red)}
       فشل:  { "ok": false, "message": "..." }  (نفس الرد لو مفيش حجز أو الاسم غلط، عشان محدش يخمّن)
 
    ملاحظات:
+     - رقم الحجز: 6 حروف وأرقام كبيرة (بدون I O 0 1) من السيرفر، والمقارنة غير حساسة لحالة الحروف.
      - requestId بيتولّد لكل محاولة، ونفس الـ id بيتبعت تاني لو النت قطع في نص الطلب
        (إعادة نفس الطلب)، وبيتغيّر لما تتغيّر البيانات أو لما يجي رد نهائي من السيرفر.
      - الرد بـ HTTP 429 بيتعامل معاه كـ rate_limited. أي 4xx فيه JSON بيتعرض message بتاعه.
@@ -1127,6 +1130,13 @@ input[aria-invalid="true"]{border-color:var(--red)}
     });
     $('tab-book').addEventListener('click', function () { showTab('book'); });
     $('tab-manage').addEventListener('click', function () { showTab('manage'); });
+    $('tabs').addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
+      e.preventDefault();
+      var toManage = $('tab-book').getAttribute('aria-selected') === 'true';
+      showTab(toManage ? 'manage' : 'book');
+      $(toManage ? 'tab-manage' : 'tab-book').focus();
+    });
     $('cta').addEventListener('click', submit);
     $('form').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
     $('lookForm').addEventListener('submit', lookup);
