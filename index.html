@@ -821,6 +821,7 @@ input[aria-invalid="true"]{border-color:var(--red)}
       'الحجز بيتأكد فورًا وبتاخد رقم حجز، احتفظ بيه لأنك هتحتاجه للتعديل أو الإلغاء.',
       'تقدر تعدّل ميعاد حجزك أو تلغيه من تبويب "حجزي" برقم الحجز ورقم تليفونك.',
       'التعديل والإلغاء للحجوزات الجاية بس، والحجز اللي ميعاده عدّى أو اتلغى مينفعش يتعدّل.',
+      'الإلغاء قبل الموعد بأكتر من 3 ساعات مجاني، ولو أقل من كده بتتحسب غرامة 20% من قيمة الحجز.',
       'لما تلغي، الميعاد بيرجع متاح لغيرك على طول.'
     ];
     if (CONFIG.CANCEL_NOTICE_HOURS > 0) { L.push('لازم تلغي أو تعدّل قبل الميعاد بـ ' + CONFIG.CANCEL_NOTICE_HOURS + ' ساعة على الأقل.'); }
@@ -1057,7 +1058,8 @@ input[aria-invalid="true"]{border-color:var(--red)}
       acts = el('p', { class: 'hint', text: b.editMessage || 'الحجز ده عدّى أو اتلغى أو مش متاح تعديله، مينفعش يتعدّل.' });
     } else if (askCancel) {
       acts = el('div', null, [
-        el('p', { text: 'متأكد إنك عايز تلغي الحجز ده؟', style: 'font-weight:600;margin:16px 0 0' }),
+        el('p', { text: feeText(b), style: 'margin:16px 0 0;color:var(--muted)' }),
+        el('p', { text: 'متأكد إنك عايز تلغي الحجز ده؟', style: 'font-weight:600;margin:10px 0 0' }),
         el('div', { class: 'actions' }, [
           el('button', { type: 'button', class: 'btn danger main', id: 'yesCancel', text: 'أيوه، ألغي', onclick: doCancel }),
           el('button', { type: 'button', class: 'btn', text: 'لا، سيبه', onclick: function () { renderFound(false); } })
@@ -1071,6 +1073,11 @@ input[aria-invalid="true"]{border-color:var(--red)}
     }
     box.appendChild(acts);
   }
+  function feeText(b) {
+    var pct = Number(b.cancelFeePct) || 0;
+    if (!pct) { return 'إلغاء مجاني (قبل الموعد بأكتر من 3 ساعات).'; }
+    return 'غرامة إلغاء (أقل من 3 ساعات على الموعد): ' + pct + '% = ' + (Number(b.cancelFee) || 0) + ' جنيه، والمسترد ' + (Number(b.refund) || 0) + ' جنيه.';
+  }
   function doCancel() {
     if (state.cancelling || !state.found) { return; }
     var b = state.found, btn = $('yesCancel'), phone = authPhone(b);
@@ -1083,7 +1090,7 @@ input[aria-invalid="true"]{border-color:var(--red)}
         refreshRestore();
         var box = $('mResult'); clear(box);
         box.appendChild(ticket(b, 'الحجز اتلغى', true));
-        state.found = null; mAlert('الحجز رقم ' + b.bookingId + ' اتلغى والميعاد رجع متاح.', true);
+        state.found = null; mAlert('الحجز رقم ' + b.bookingId + ' اتلغى والميعاد رجع متاح.' + (Number(data.fee) > 0 ? ' غرامة الإلغاء: ' + data.fee + ' جنيه.' : ''), true);
         return;
       }
       renderFound(true); mAlert(failMsg(data, 'مقدرناش نلغي الحجز. جرّب تاني.'));
