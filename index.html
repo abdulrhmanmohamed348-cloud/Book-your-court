@@ -617,7 +617,7 @@ input[aria-invalid="true"]{border-color:var(--red)}
   /* ---------- تنضيف ردود الـ availability ---------- */
   function cleanDays(a) {
     return (Array.isArray(a) ? a : []).filter(function (d) { return d && ISO_RE.test(String(d.date)); }).map(function (d) {
-      return { date: d.date, label: d.label || weekdayAr(d.date), short: d.short || fmtDate(d.date).slice(0, 5) };
+      return { date: d.date, label: (!d.label || d.label === 'بكرة' || d.label === 'بكره') ? (d.dayName || weekdayAr(d.date)) : d.label, short: d.short || fmtDate(d.date).slice(0, 5) };
     });
   }
   function cleanSlot(s) {
